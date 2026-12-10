@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WH Chem · 化工产品 · Chemical Products</title>
+<title>WH Chem · 化工产品 · 测试版 | Chemical Products (Testnet)</title>
 <meta name="description" content="WH Chem — 精选化工产品：基础化工原料、精细化学品、涂料与助剂、实验室与工业耗材。规格齐全、品质稳定，欢迎预约咨询。">
 <meta property="og:title" content="WH Chem · 化工产品">
 <meta property="og:description" content="精选化工产品，从基础原料到精细化学品，规格齐全、品质稳定。">
@@ -45,12 +45,25 @@ footer { text-align: center; color: #64748b; font-size: 14px; padding: 28px 20px
 footer a { color: #0e7490; text-decoration: none; margin: 0 8px; }
 footer a:hover { text-decoration: underline; }
 </style>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
 </head>
 <body>
 <header>
-  <div class="brand">WH Chem · 化工产品</div>
+  <div class="brand">WH Chem · 化工产品 <span style="background:#f59e0b;color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;letter-spacing:1px;vertical-align:middle;">测试版</span></div>
   <nav><a href="#products">产品精选</a><a href="#about">关于我们</a><a href="#contact">预约咨询</a></nav>
 </header>
+
+<section id="piPanel" style="max-width:860px;margin:18px auto;padding:18px 20px;background:#f0f9ff;border:1.5px solid #0e7490;border-radius:14px;">
+  <div style="font-size:17px;font-weight:700;color:#155e75;margin-bottom:6px;">帮忙测试一下 · 先锋测试区</div>
+  <p style="margin:6px 0 12px;color:#444;line-height:1.6;">请用 Pi Browser 打开本页，点下面的按钮用 Pi 账号登录一次。登录后页面会显示你的编号（uid），<b>请把这一页截图发给 WH Chem 店主</b>，谢谢帮忙！</p>
+  <button type="button" id="piLoginBtn" style="background:#0e7490;color:#fff;border:none;border-radius:10px;padding:12px 22px;font-size:16px;cursor:pointer;">π Pi 登录 · Sign in with Pi</button>
+  <p id="piLoginStatus" style="margin:10px 0 0;color:#666;"></p>
+  <div id="piUidBox" style="display:none;margin-top:12px;background:#fff;border:1px dashed #0e7490;border-radius:10px;padding:12px 14px;">
+    <div>用户名：<b id="piUidName"></b></div>
+    <div style="margin-top:4px;">我的编号 uid：<b id="piUidValue" style="font-family:monospace;word-break:break-all;"></b></div>
+    <div style="margin-top:6px;color:#b3001b;">📸 请截图这一页发给 WH Chem 店主</div>
+  </div>
+</section>
 
 <div class="hero">
   <h1>把可靠的化工产品，送到每一个需要的现场</h1>
@@ -150,6 +163,46 @@ document.getElementById('demo-form').addEventListener('submit', function (e) {
   document.getElementById('form-msg').style.display = 'block';
   this.reset();
 });
+</script>
+
+<script>
+/* Pi SDK (Testnet): username-only auth; after login the page shows the user's uid
+   so testers can screenshot it back to the developer for the A2U test payments.
+   sandbox:true = Testnet. SDK only works inside Pi Browser. */
+(function(){
+  var piBtn = document.getElementById('piLoginBtn');
+  var piStatus = document.getElementById('piLoginStatus');
+  var uidBox = document.getElementById('piUidBox');
+  if (!piBtn) return;
+  function piSetStatus(msg){ if (piStatus) piStatus.textContent = msg; }
+  function onIncompletePaymentFound(payment){ console.log('Incomplete payment found:', payment && payment.identifier); }
+  if (window.Pi) {
+    try { Pi.init({ version: '2.0', sandbox: true }); }
+    catch (e) { console.error('Pi.init failed', e); }
+  } else {
+    piSetStatus('在 Pi Browser 里打开本页，可用 Pi 账号一键登录。');
+  }
+  piBtn.addEventListener('click', function(){
+    if (!window.Pi) { piSetStatus('请用 Pi Browser 打开本页，再点 Pi 登录。'); return; }
+    piBtn.disabled = true;
+    piSetStatus('正在打开 Pi 登录…');
+    Pi.authenticate(['username'], onIncompletePaymentFound).then(function(auth){
+      var name = auth && auth.user && auth.user.username ? auth.user.username : '';
+      var uid = auth && auth.user && auth.user.uid ? auth.user.uid : '';
+      piBtn.textContent = name ? ('\u2713 @' + name) : '\u2713 已登录';
+      piSetStatus(name ? ('欢迎，@' + name + '！登录成功。') : '登录成功。');
+      if (uid) {
+        document.getElementById('piUidName').textContent = '@' + name;
+        document.getElementById('piUidValue').textContent = uid;
+        uidBox.style.display = 'block';
+      }
+      try { sessionStorage.setItem('piUsername', name); sessionStorage.setItem('piUid', uid); } catch (e) {}
+    }).catch(function(err){
+      piBtn.disabled = false;
+      piSetStatus('登录未完成：' + (err && err.message ? err.message : '请重试，或确认已在 Pi Browser 中登录 Pi 账号。'));
+    });
+  });
+})();
 </script>
 </body>
 </html>
