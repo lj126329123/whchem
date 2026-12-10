@@ -186,7 +186,7 @@ document.getElementById('demo-form').addEventListener('submit', function (e) {
     if (!window.Pi) { piSetStatus('请用 Pi Browser 打开本页，再点 Pi 登录。'); return; }
     piBtn.disabled = true;
     piSetStatus('正在打开 Pi 登录…');
-    Pi.authenticate(['username'], onIncompletePaymentFound).then(function(auth){
+    Pi.authenticate(['username', 'payments', 'wallet_address'], onIncompletePaymentFound).then(function(auth){
       var name = auth && auth.user && auth.user.username ? auth.user.username : '';
       var uid = auth && auth.user && auth.user.uid ? auth.user.uid : '';
       piBtn.textContent = name ? ('\u2713 @' + name) : '\u2713 已登录';
